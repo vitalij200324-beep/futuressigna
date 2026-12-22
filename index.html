@@ -5,189 +5,211 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
-<title>Futures Signal PRO</title>
+<title>Futures Signal</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif;padding:14px}
+body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif;padding:15px}
 header{text-align:center;padding:15px 0}
-h1{color:#28d7a0;margin:5px;font-size:28px}
-.sub{color:#9baabe;font-size:13px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
-.stat,.coin{background:#1b293b;border:1px solid #293b50;border-radius:12px;padding:13px}
-.stat{text-align:center}
-.stat b{display:block;font-size:20px;margin-bottom:5px}
-.stat small{color:#9baabe}
-.green{color:#28d7a0}
-.red{color:#ff647c}
-.gray{color:#aab6c5}
-input,select{width:100%;padding:13px;margin:5px 0;background:#1b293b;color:white;border:1px solid #35465c;border-radius:9px;font-size:15px}
-.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-button{background:#28d7a0;color:#101827;border:0;padding:12px;border-radius:9px;font-weight:bold;width:100%;margin:6px 0}
-.coin{margin:9px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.coin strong{font-size:15px}
-.coin small{display:block;color:#9baabe;margin-top:6px;font-size:12px}
-.price{text-align:right;font-size:14px}
-.signal{font-size:12px;font-weight:bold;padding:6px 8px;border-radius:7px;display:inline-block;margin-top:7px}
-.long{background:#174d3d;color:#42e5ad}
-.short{background:#572839;color:#ff8196}
-.neutral{background:#35445a;color:#c1ccda}
-#status{text-align:center;color:#aab6c5;padding:12px;font-size:13px}
-.footer{text-align:center;color:#77869a;font-size:12px;padding:20px 5px}
+h1{color:#36d6a5;margin:5px;font-size:28px}
+.sub{color:#9caec5;font-size:13px}
+.panel{background:#1b2940;padding:14px;border-radius:13px;margin:12px 0}
+.stats{display:flex;justify-content:space-between;gap:8px;text-align:center}
+.stat{flex:1;background:#263751;padding:12px 4px;border-radius:10px}
+.stat b{display:block;font-size:19px;color:#36d6a5}
+.stat small{color:#b6c4d7}
+input{width:100%;padding:13px;border:0;border-radius:9px;background:#263751;color:white;font-size:15px;outline:none}
+button{border:0;border-radius:8px;padding:10px 14px;background:#36d6a5;color:#102033;font-weight:bold}
+.toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.toolbar span{font-size:13px;color:#b6c4d7}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:#91a7c0;text-align:left;padding:10px 5px}
+td{padding:12px 5px;border-top:1px solid #34445b}
+.symbol{font-weight:bold;color:#fff}
+.green{color:#36d6a5;font-weight:bold}
+.red{color:#ff6475;font-weight:bold}
+.neutral{color:#aebbd0}
+.signal{font-weight:bold}
+.loading{text-align:center;color:#9caec5;padding:25px}
+.footer{text-align:center;color:#71849c;font-size:11px;padding:18px}
+#status{font-size:12px;color:#36d6a5}
 </style>
 </head>
 <body>
+
 <header>
-<h1>FUTURES SIGNAL</h1>
+<h1> FUTURES SIGNAL </h1>
 <div class="sub">BINANCE USDⓈ-M FUTURES</div>
 </header>
 
-<div class="stats">
-<div class="stat"><b id="total">—</b><small>Усі пари</small></div>
-<div class="stat"><b class="green" id="longCount">—</b><small>LONG</small></div>
-<div class="stat"><b class="red" id="shortCount">—</b><small>SHORT</small></div>
+<div class="panel stats">
+<div class="stat"><b id="total">0</b><small>Усі пари</small></div>
+<div class="stat"><b id="long">0</b><small>LONG</small></div>
+<div class="stat"><b id="short">0</b><small>SHORT</small></div>
 </div>
 
-<input id="search" placeholder="🔍 Пошук монети, наприклад BTCUSDT">
-
-<div class="filters">
-<select id="filter">
-<option value="ALL">Усі сигнали</option>
-<option value="LONG">Тільки LONG</option>
-<option value="SHORT">Тільки SHORT</option>
-<option value="NEUTRAL">Без сигналу</option>
-</select>
-<select id="sort">
-<option value="volume">За обсягом</option>
-<option value="change">За зміною %</option>
-<option value="name">За назвою</option>
-</select>
+<div class="panel">
+<input id="search" placeholder="Пошук торгової пари...">
 </div>
 
-<button onclick="loadData()">↻ ОНОВИТИ СПИСОК</button>
-<div id="status">Завантаження ф'ючерсних пар...</div>
-<div id="list"></div>
+<div class="panel toolbar">
+<span id="status">Завантаження ф'ючерсів...</span>
+<button onclick="loadData()">Оновити</button>
+</div>
+
+<div class="panel" style="overflow-x:auto">
+<table>
+<thead>
+<tr>
+<th>Пара</th>
+<th>Ціна</th>
+<th>24г %</th>
+<th>Сигнал</th>
+</tr>
+</thead>
+<tbody id="coins">
+<tr><td colspan="4" class="loading">Завантаження...</td></tr>
+</tbody>
+</table>
+</div>
+
 <div class="footer">
-Дані Binance Futures · Автоматичне оновлення<br>
-Сигнали базуються на зміні ціни за 24 години.<br>
-Не є гарантією прибутку або фінансовою рекомендацією.
+Futures Signal • Дані Binance Futures<br>
+Сигнали інформаційні, не гарантують прибутку.
 </div>
 
 <script>
-const API='https://fapi.binance.com';
-let coins=[];
-let lastUpdate=0;
+const API="https://fapi.binance.com";
+let pairs=new Set();
+let market={};
+let socket=null;
+let reconnectTimer=null;
 
-const $=id=>document.getElementById(id);
-const number=n=>Number(n).toLocaleString('en-US',{
- maximumFractionDigits:8
-});
+const el=id=>document.getElementById(id);
 
 function signal(change){
- if(change>=1.5)return 'LONG';
- if(change<=-1.5)return 'SHORT';
- return 'NEUTRAL';
+ if(change>=2) return ["LONG","green"];
+ if(change<=-2) return ["SHORT","red"];
+ return ["ОЧІКУВАННЯ","neutral"];
 }
 
-async function loadData(){
- $('status').textContent='Завантажуємо всі ф’ючерсні пари...';
- try{
-  const [info,tickers]=await Promise.all([
-   fetch(API+'/fapi/v1/exchangeInfo').then(r=>{
-    if(!r.ok)throw Error('Помилка списку пар');
-    return r.json();
-   }),
-   fetch(API+'/fapi/v1/ticker/24hr').then(r=>{
-    if(!r.ok)throw Error('Помилка цін');
-    return r.json();
-   })
-  ]);
+function formatPrice(n){
+ if(!Number.isFinite(n)) return "-";
+ return n>=1000?n.toLocaleString("en-US",{maximumFractionDigits:2}):
+ n>=1?n.toFixed(4):n.toFixed(7);
+}
 
-  const allowed=new Set(info.symbols
-   .filter(s=>s.status==='TRADING' &&
-    s.contractType==='PERPETUAL' &&
-    s.quoteAsset==='USDT')
-   .map(s=>s.symbol));
-
-  coins=tickers
-   .filter(t=>allowed.has(t.symbol))
-   .map(t=>({
-    symbol:t.symbol,
-    price:Number(t.lastPrice),
-    change:Number(t.priceChangePercent),
-    volume:Number(t.quoteVolume)
-   }));
-
-  lastUpdate=Date.now();
-  render();
-  $('status').textContent=
-   'Оновлено: '+new Date().toLocaleTimeString()+
-   ' · Автоматичне оновлення кожні 60 секунд';
- }catch(e){
-  $('status').textContent=
-   'Не вдалося завантажити дані. Перевір інтернет та спробуй ще раз. '+e.message;
- }
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
 }
 
 function render(){
- const search=$('search').value.toUpperCase().trim();
- const filter=$('filter').value;
- const sort=$('sort').value;
+ const query=el("search").value.trim().toUpperCase();
+ const items=Object.entries(market)
+ .filter(([symbol])=>pairs.has(symbol)&&symbol.includes(query))
+ .sort((a,b)=>(Number(b[1].quoteVolume)||0)-(Number(a[1].quoteVolume)||0));
 
- const longs=coins.filter(c=>signal(c.change)==='LONG').length;
- const shorts=coins.filter(c=>signal(c.change)==='SHORT').length;
+ let longs=0,shorts=0;
+ for(const [symbol,t] of Object.entries(market)){
+  if(!pairs.has(symbol))continue;
+  const change=Number(t.priceChangePercent)||0;
+  if(change>=2)longs++;
+  if(change<=-2)shorts++;
+ }
 
- $('total').textContent=coins.length;
- $('longCount').textContent=longs;
- $('shortCount').textContent=shorts;
+ el("total").textContent=pairs.size;
+ el("long").textContent=longs;
+ el("short").textContent=shorts;
 
- let data=coins.filter(c=>
-  c.symbol.includes(search) &&
-  (filter==='ALL'||signal(c.change)===filter)
- );
+ if(!items.length){
+  el("coins").innerHTML='<tr><td colspan="4" class="loading">Немає результатів</td></tr>';
+  return;
+ }
 
- data.sort((a,b)=>{
-  if(sort==='change')return Math.abs(b.change)-Math.abs(a.change);
-  if(sort==='name')return a.symbol.localeCompare(b.symbol);
-  return b.volume-a.volume;
- });
+ el("coins").innerHTML=items.map(([symbol,t])=>{
+  const price=Number(t.lastPrice);
+  const change=Number(t.priceChangePercent)||0;
+  const [sig,cls]=signal(change);
+  return `<tr>
+   <td class="symbol">${escapeHTML(symbol)}</td>
+   <td>${formatPrice(price)}</td>
+   <td class="${change>=0?'green':'red'}">${change>0?'+':''}${change.toFixed(2)}%</td>
+   <td class="signal ${cls}">${sig}</td>
+  </tr>`;
+ }).join("");
+}
 
- const page=data.slice(0,150);
+async function loadData(){
+ el("status").textContent="Завантаження...";
+ try{
+  const [infoRes,tickerRes]=await Promise.all([
+   fetch(API+"/fapi/v1/exchangeInfo"),
+   fetch(API+"/fapi/v1/ticker/24hr")
+  ]);
+  if(!infoRes.ok||!tickerRes.ok)throw Error("Binance API");
 
- $('list').innerHTML=page.map(c=>{
-  const s=signal(c.change);
-  const cls=s==='LONG'?'long':s==='SHORT'?'short':'neutral';
-  const color=c.change>=0?'green':'red';
-  return `
-   <div class="coin">
-    <div>
-     <strong>${c.symbol}</strong>
-     <small>Обсяг: ${number(c.volume)} USDT</small>
-     <span class="signal ${cls}">${s}</span>
-    </div>
-    <div class="price">
-     <strong>${number(c.price)}</strong>
-     <small class="${color}">${c.change>0?'+':''}${c.change.toFixed(2)}%</small>
-    </div>
-   </div>`;
- }).join('');
+  const info=await infoRes.json();
+  const tickers=await tickerRes.json();
 
- if(!data.length){
-  $('list').innerHTML='<p class="gray">Монет не знайдено.</p>';
- }else if(data.length>150){
-  $('list').insertAdjacentHTML('beforeend',
-   '<p class="gray">Показано 150 із '+data.length+
-   ' пар. Скористайся пошуком для інших монет.</p>');
+  pairs=new Set(info.symbols
+   .filter(s=>s.status==="TRADING"&&
+    s.contractType==="PERPETUAL"&&
+    s.quoteAsset==="USDT")
+   .map(s=>s.symbol));
+
+  market={};
+  tickers.forEach(t=>{
+   if(pairs.has(t.symbol))market[t.symbol]=t;
+  });
+
+  render();
+  el("status").textContent="Підключено • "+new Date().toLocaleTimeString();
+  connectSocket();
+ }catch(e){
+  el("status").textContent="Помилка завантаження. Натисни Оновити.";
+  console.error(e);
  }
 }
 
-$('search').addEventListener('input',render);
-$('filter').addEventListener('change',render);
-$('sort').addEventListener('change',render);
+function connectSocket(){
+ if(socket){
+  socket.onclose=null;
+  socket.close();
+ }
+ clearTimeout(reconnectTimer);
 
+ socket=new WebSocket("wss://fstream.binance.com/ws/!ticker@arr");
+
+ socket.onopen=()=>{
+  el("status").textContent="LIVE • Binance Futures";
+ };
+
+ socket.onmessage=event=>{
+  try{
+   const data=JSON.parse(event.data);
+   data.forEach(t=>{
+    if(pairs.has(t.s))market[t.s]={
+     symbol:t.s,
+     lastPrice:t.c,
+     priceChangePercent:t.P,
+     quoteVolume:t.q
+    };
+   });
+   render();
+  }catch(e){console.error(e);}
+ };
+
+ socket.onerror=()=>socket.close();
+
+ socket.onclose=()=>{
+  el("status").textContent="З'єднання відновлюється...";
+  reconnectTimer=setTimeout(connectSocket,5000);
+ };
+}
+
+el("search").addEventListener("input",render);
 loadData();
-setInterval(()=>{
- if(Date.now()-lastUpdate>=60000)loadData();
-},10000);
 </script>
 </body>
 </html>
