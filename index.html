@@ -3,231 +3,310 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
 <title>Futures Signal PRO</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:12px;background:#101827;color:white;font-family:Arial}
+body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif;padding:12px}
 header{text-align:center;padding:12px}
-h1{color:#42a5ff;margin:8px}
-button,select{padding:11px;border:0;border-radius:9px;background:#26364d;color:white}
-.top{display:flex;justify-content:space-between;align-items:center}
-.card{background:#1c2a40;padding:14px;border-radius:13px;margin:12px 0}
-.green{color:#20e68a}.red{color:#ff5968}.yellow{color:#ffc857}
-.signal{font-size:22px;font-weight:bold;margin:10px 0}
-.price{font-size:22px;font-weight:bold}
-.small{color:#aab8cc;font-size:13px}
-button{cursor:pointer}
-.full{width:100%;margin-top:10px;background:#147de0}
-table{width:100%;font-size:13px;border-collapse:collapse}
-td,th{padding:9px;text-align:left;border-bottom:1px solid #35445a}
+h1{color:#38bdf8;margin:5px}
+.sub{color:#94a3b8;font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center;margin:12px 0}
+button{border:0;border-radius:8px;padding:10px 14px;background:#2563eb;color:white;font-weight:bold}
+.lang{position:relative}
+.flags{display:none;position:absolute;right:0;top:42px;background:#263449;padding:8px;border-radius:10px;z-index:5;width:190px}
+.flags button{margin:3px;padding:8px;background:#334155}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{background:#1e293b;padding:13px;border-radius:10px;text-align:center}
+.stat strong{display:block;font-size:20px;color:#38bdf8;margin-top:5px}
+.controls{display:flex;gap:8px;margin:14px 0}
+select{background:#1e293b;color:white;border:1px solid #475569;padding:10px;border-radius:8px;flex:1;min-width:0}
+#signals{display:grid;gap:12px}
+.card{background:#1e293b;padding:14px;border-radius:12px;border:1px solid #334155}
+.coin{font-size:18px;font-weight:bold}
+.price{color:#cbd5e1;font-size:14px;margin-top:5px}
+.signal{font-size:19px;font-weight:bold;margin:12px 0}
+.long{color:#22c55e}
+.short{color:#f87171}
+.wait{color:#facc15}
+.probs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prob{background:#101827;border-radius:8px;padding:10px;text-align:center}
+.prob strong{font-size:21px;display:block;margin-top:5px}
+.green{color:#22c55e}
+.red{color:#f87171}
+.details{font-size:13px;color:#cbd5e1;line-height:1.8;margin-top:12px}
+.bar{height:7px;background:#475569;border-radius:8px;overflow:hidden;margin-top:5px}
+.fill{height:100%;background:#22c55e}
+.fill.redfill{background:#ef4444}
+.note{font-size:12px;color:#94a3b8;line-height:1.5;margin:15px 0}
+#status{color:#facc15;font-size:13px;text-align:center;margin:12px}
+.refresh{width:100%;margin:12px 0}
+footer{text-align:center;color:#64748b;font-size:12px;margin:20px}
 </style>
 </head>
 <body>
 
 <header>
-<div class="top">
 <h1>FUTURES SIGNAL PRO</h1>
-<select id="language" onchange="changeLang()">
-<option value="uk">🇺🇦</option>
-<option value="en">🇬🇧</option>
-<option value="de">🇩🇪</option>
-<option value="fr">🇫🇷</option>
-<option value="es">🇪🇸</option>
-<option value="pl">🇵🇱</option>
-</select>
-</div>
-<div class="small" id="status">Підключення до Binance Futures...</div>
+<div class="sub">AI MARKET ANALYSIS • TRADFI FUTURES</div>
 </header>
 
-<div class="card">
-<h3 id="marketTitle">TradFi Ф'ючерси</h3>
-<div class="small">Binance USDⓈ-M Perpetual</div>
-<select id="symbol" style="width:100%;margin-top:12px"
-onchange="loadData()"></select>
-<div class="price" id="price">---</div>
-<div id="change">---</div>
-<button class="full" onclick="loadData()">ОНОВИТИ СИГНАЛ</button>
+<div class="top">
+<div id="market">Binance Futures</div>
+<div class="lang">
+<button onclick="toggleFlags()">🇺🇦 Мова ▾</button>
+<div class="flags" id="flags">
+<button onclick="setLang('uk')">🇺🇦 Українська</button>
+<button onclick="setLang('en')">🇬🇧 English</button>
+<button onclick="setLang('pl')">🇵🇱 Polski</button>
+<button onclick="setLang('de')">🇩🇪 Deutsch</button>
+<button onclick="setLang('fr')">🇫🇷 Français</button>
+<button onclick="setLang('es')">🇪🇸 Español</button>
+</div>
+</div>
 </div>
 
-<div class="card">
-<h3 id="signalTitle">ТОРГОВИЙ СИГНАЛ</h3>
-<div id="signal" class="signal yellow">АНАЛІЗ...</div>
-<div id="confidence">---</div>
-<div id="explain" class="small"></div>
+<div class="stats">
+<div class="stat"><span id="t1">Контрактів</span><strong id="total">0</strong></div>
+<div class="stat"><span id="t2">Сильних сигналів</span><strong id="strong">0</strong></div>
 </div>
 
-<div class="card">
-<h3>📊 Індикатори</h3>
-<table>
-<tr><td>RSI (14)</td><td id="rsi">---</td></tr>
-<tr><td>EMA 9</td><td id="ema9">---</td></tr>
-<tr><td>EMA 21</td><td id="ema21">---</td></tr>
-<tr><td>MACD</td><td id="macd">---</td></tr>
-<tr><td>Тренд</td><td id="trend">---</td></tr>
-</table>
+<div class="controls">
+<select id="filter" onchange="render()">
+<option value="ALL">Усі сигнали</option>
+<option value="LONG">LONG — Ріст</option>
+<option value="SHORT">SHORT — Падіння</option>
+<option value="WAIT">WAIT — Очікування</option>
+</select>
+<select id="sort" onchange="render()">
+<option value="prob">За ймовірністю</option>
+<option value="volume">За обсягом</option>
+</select>
 </div>
 
-<div class="card">
-<h3 id="directionTitle">На що звернути увагу</h3>
-<div id="long" class="green">🟢 LONG: ---</div>
-<div id="short" class="red">🔴 SHORT: ---</div>
-<p class="small" id="risk">
-Сигнал є технічним аналізом, а не гарантією руху ціни.
-</p>
+<button class="refresh" onclick="loadData()">↻ ОНОВИТИ СИГНАЛИ</button>
+<div id="status">Завантаження контрактів...</div>
+<div id="signals"></div>
+
+<div class="note">
+⚠️ Імовірність — розрахункова оцінка технічних індикаторів, а не гарантована ймовірність майбутнього руху. Перед угодою перевіряйте ліквідність, комісії та ризик.
 </div>
 
-<div class="card">
-<h3>📈 TradFi список</h3>
-<div id="pairs" class="small">Завантаження...</div>
-</div>
+<footer>Futures Signal PRO © 2026</footer>
 
 <script>
-const API="https://fapi.binance.com";
+const STOCKS = new Set([
+"NVDA","NVD","SOXS","SOXL","TSLA","AAPL","MSFT",
+"AMZN","GOOGL","GOOG","META","COIN","MSTR","PLTR",
+"AMD","INTC","NFLX","BABA","ORCL","AVGO","ARM",
+"SMCI","TQQQ","SQQQ","SPY","QQQ","IWM","HOOD",
+"RIVN","LCID","DIS","BA","NKE","PYPL","UBER",
+"SHOP","CRM","SNOW","MARA","RIOT","GME","AMC",
+"XOM","CVX","JPM","BAC","WMT","COST","PFE",
+"BITO","CONL","TSLL","TSLS","NVDL","NVDX"
+]);
 
-const tradfi=[
-"XAUUSDT","XAGUSDT",
-"SOXSUSDT","TZAUSDT","MUUUSDT",
-"DAMDUSDT","NVDUSDT","ANDDUSDT","ANUUUSDT"
-];
-
-const names={
-uk:["ПІДЙОМ — LONG","ПАДІННЯ — SHORT","ОЧІКУВАННЯ","Сила сигналу","Немає даних"],
-en:["RISE — LONG","FALL — SHORT","WAIT","Signal strength","No data"],
-de:["ANSTIEG — LONG","FALL — SHORT","WARTEN","Signalstärke","Keine Daten"],
-fr:["HAUSSE — LONG","BAISSE — SHORT","ATTENDRE","Force du signal","Pas de données"],
-es:["SUBIDA — LONG","BAJADA — SHORT","ESPERAR","Fuerza de señal","Sin datos"],
-pl:["WZROST — LONG","SPADEK — SHORT","CZEKAJ","Siła sygnału","Brak danych"]
-};
-
+let contracts=[];
 let lang="uk";
 
-function changeLang(){
-lang=document.getElementById("language").value;
-loadData();
+const words={
+uk:{loading:"Завантаження...",error:"Помилка завантаження. Спробуйте ще раз.",none:"Контрактів не знайдено. Перевірте доступність TradFi на Binance.",long:"▲ LONG — РІСТ",short:"▼ SHORT — ПАДІННЯ",wait:"⏳ WAIT — ОЧІКУВАННЯ",up:"Імовірність росту",down:"Імовірність падіння",entry:"Поточна ціна",stop:"Stop Loss",take:"Take Profit",volume:"Обсяг за 24 год.",refresh:"Оновлено",strong:"Сильний сигнал",all:"Усі сигнали",t1:"Контрактів",t2:"Сильних сигналів"},
+en:{loading:"Loading...",error:"Loading error. Try again.",none:"No matching contracts found.",long:"▲ LONG — UP",short:"▼ SHORT — DOWN",wait:"⏳ WAIT",up:"Probability of rise",down:"Probability of fall",entry:"Current price",stop:"Stop Loss",take:"Take Profit",volume:"24h volume",refresh:"Updated",strong:"Strong signal",all:"All signals",t1:"Contracts",t2:"Strong signals"},
+pl:{loading:"Ładowanie...",error:"Błąd ładowania.",none:"Nie znaleziono kontraktów.",long:"▲ LONG — WZROST",short:"▼ SHORT — SPADEK",wait:"⏳ WAIT",up:"Szansa wzrostu",down:"Szansa spadku",entry:"Aktualna cena",stop:"Stop Loss",take:"Take Profit",volume:"Wolumen 24h",refresh:"Aktualizacja",strong:"Silny sygnał",all:"Wszystkie sygnały",t1:"Kontrakty",t2:"Silne sygnały"},
+de:{loading:"Laden...",error:"Ladefehler.",none:"Keine passenden Kontrakte gefunden.",long:"▲ LONG — STEIGEND",short:"▼ SHORT — FALLEND",wait:"⏳ WAIT",up:"Steigwahrscheinlichkeit",down:"Fallwahrscheinlichkeit",entry:"Aktueller Preis",stop:"Stop Loss",take:"Take Profit",volume:"24h Volumen",refresh:"Aktualisiert",strong:"Starkes Signal",all:"Alle Signale",t1:"Kontrakte",t2:"Starke Signale"},
+fr:{loading:"Chargement...",error:"Erreur de chargement.",none:"Aucun contrat trouvé.",long:"▲ LONG — HAUSSE",short:"▼ SHORT — BAISSE",wait:"⏳ WAIT",up:"Probabilité de hausse",down:"Probabilité de baisse",entry:"Prix actuel",stop:"Stop Loss",take:"Take Profit",volume:"Volume 24h",refresh:"Actualisé",strong:"Signal fort",all:"Tous les signaux",t1:"Contrats",t2:"Signaux forts"},
+es:{loading:"Cargando...",error:"Error de carga.",none:"No se encontraron contratos.",long:"▲ LONG — SUBIDA",short:"▼ SHORT — CAÍDA",wait:"⏳ WAIT",up:"Probabilidad de subida",down:"Probabilidad de caída",entry:"Precio actual",stop:"Stop Loss",take:"Take Profit",volume:"Volumen 24h",refresh:"Actualizado",strong:"Señal fuerte",all:"Todas las señales",t1:"Contratos",t2:"Señales fuertes"}
+};
+
+function toggleFlags(){
+const f=document.getElementById("flags");
+f.style.display=f.style.display==="block"?"none":"block";
 }
 
-async function get(url){
-const r=await fetch(API+url);
-if(!r.ok)throw Error("Binance API "+r.status);
+function setLang(l){
+lang=l;
+document.documentElement.lang=l;
+document.getElementById("flags").style.display="none";
+document.getElementById("t1").textContent=words[l].t1;
+document.getElementById("t2").textContent=words[l].t2;
+render();
+}
+
+function fmt(n){
+return Number(n).toLocaleString("en-US",{maximumFractionDigits:8});
+}
+
+function probability(closes){
+const n=closes.length;
+const ema=(arr,p)=>{
+let k=2/(p+1),v=arr.slice(0,p).reduce((a,b)=>a+b,0)/p;
+for(let i=p;i<arr.length;i++)v=arr[i]*k+v*(1-k);
+return v;
+};
+
+let e9=ema(closes,9);
+let e21=ema(closes,21);
+let momentum=(closes[n-1]/closes[n-5]-1)*100;
+let trend=(e9/e21-1)*100;
+let rsiGain=0,rsiLoss=0;
+
+for(let i=n-14;i<n;i++){
+let d=closes[i]-closes[i-1];
+if(d>0)rsiGain+=d;
+else rsiLoss-=d;
+}
+
+let rs=rsiLoss===0?100:rsiGain/rsiLoss;
+let rsi=100-(100/(1+rs));
+
+let score=trend*12+momentum*3+(rsi-50)*0.12;
+score=Math.max(-2.2,Math.min(2.2,score));
+
+let up=50+score*18;
+up=Math.max(8,Math.min(92,up));
+
+return {up:Math.round(up),down:Math.round(100-up),trend};
+}
+
+function analyze(symbol,price,closes,volume){
+let p=probability(closes);
+let signal="WAIT";
+
+if(p.up>=65)signal="LONG";
+if(p.down>=65)signal="SHORT";
+
+let stop=price*(signal==="LONG"?0.985:1.015);
+let take=price*(signal==="LONG"?1.03:0.97);
+
+return {symbol,price,volume,...p,signal,stop,take};
+}
+
+async function getJSON(url){
+const r=await fetch(url);
+if(!r.ok)throw new Error("HTTP "+r.status);
 return r.json();
 }
 
-async function init(){
-try{
-const info=await get("/fapi/v1/exchangeInfo");
-const available=tradfi.filter(s=>
-info.symbols.some(x=>x.symbol===s&&x.status==="TRADING")
-);
-const select=document.getElementById("symbol");
-select.innerHTML="";
-available.forEach(s=>{
-let o=document.createElement("option");
-o.value=s;o.textContent=s;select.appendChild(o);
-});
-document.getElementById("pairs").textContent=
-available.length?available.join(" • "):"TradFi контракти не знайдені";
-document.getElementById("status").textContent=
-"Підключено • "+available.length+" контрактів";
-if(available.length)loadData();
-}catch(e){
-document.getElementById("status").textContent=
-"Помилка з'єднання. Перевір інтернет.";
-}
-}
-
-function ema(data,n){
-let k=2/(n+1),v=data[0];
-for(let i=1;i<data.length;i++)v=data[i]*k+v*(1-k);
-return v;
-}
-
-function rsi(data){
-let up=0,down=0;
-for(let i=data.length-15;i<data.length-1;i++){
-let d=data[i+1]-data[i];
-if(d>0)up+=d;else down-=d;
-}
-let rs=up/(down||0.000001);
-return 100-(100/(1+rs));
-}
-
 async function loadData(){
-let symbol=document.getElementById("symbol").value;
-if(!symbol)return;
+const status=document.getElementById("status");
+status.textContent=words[lang].loading;
+document.getElementById("signals").innerHTML="";
+
 try{
-const [ticker,klines]=await Promise.all([
-get("/fapi/v1/ticker/24hr?symbol="+symbol),
-get("/fapi/v1/klines?symbol="+symbol+"&interval=15m&limit=100")
-]);
+const info=await getJSON("https://fapi.binance.com/fapi/v1/exchangeInfo");
 
-let close=klines.map(x=>Number(x[4]));
-let price=Number(ticker.lastPrice);
-let e9=ema(close.slice(-50),9);
-let e21=ema(close.slice(-70),21);
-let rv=rsi(close);
-let fast=ema(close.slice(-50),12);
-let slow=ema(close.slice(-50),26);
-let macd=fast-slow;
-let change=Number(ticker.priceChangePercent);
+const symbols=info.symbols.filter(s=>
+s.status==="TRADING" &&
+s.quoteAsset==="USDT" &&
+s.contractType==="PERPETUAL" &&
+STOCKS.has(s.baseAsset)
+);
 
-let score=0;
-if(e9>e21)score+=30;else score-=30;
-if(price>e9)score+=20;else score-=20;
-if(rv>50&&rv<70)score+=20;
-else if(rv<50&&rv>30)score-=20;
-if(macd>0)score+=20;else score-=20;
-if(change>0)score+=10;else score-=10;
+if(!symbols.length){
+contracts=[];
+render();
+status.textContent=words[lang].none;
+return;
+}
 
-let direction=score>=40?"long":
-score<=-40?"short":"wait";
-let confidence=Math.min(95,50+Math.abs(score)/2);
+const tickers=await getJSON("https://fapi.binance.com/fapi/v1/ticker/24hr");
+const tickerMap=new Map(tickers.map(t=>[t.symbol,t]));
 
-document.getElementById("price").textContent=
-price.toLocaleString("en-US",{maximumFractionDigits:5})+" USDT";
-document.getElementById("change").textContent=
-"24h: "+change.toFixed(2)+"%";
-document.getElementById("rsi").textContent=rv.toFixed(2);
-document.getElementById("ema9").textContent=e9.toFixed(5);
-document.getElementById("ema21").textContent=e21.toFixed(5);
-document.getElementById("macd").textContent=macd.toFixed(5);
-document.getElementById("trend").textContent=
-e9>e21?"🟢 Висхідний":"🔴 Низхідний";
+const results=await Promise.all(symbols.map(async s=>{
+try{
+const data=await getJSON(
+"https://fapi.binance.com/fapi/v1/klines?symbol="+s.symbol+"&interval=15m&limit=100"
+);
+const closes=data.map(k=>Number(k[4]));
+const t=tickerMap.get(s.symbol);
+if(!t||closes.length<30)return null;
 
-let n=names[lang];
-let sig=document.getElementById("signal");
-sig.className="signal "+(direction==="long"?"green":
-direction==="short"?"red":"yellow");
-sig.textContent=direction==="long"?"🟢 "+n[0]:
-direction==="short"?"🔴 "+n[1]:"🟡 "+n[2];
+return analyze(
+s.symbol,
+Number(t.lastPrice),
+closes,
+Number(t.quoteVolume)
+);
+}catch(e){return null;}
+}));
 
-document.getElementById("confidence").textContent=
-n[3]+": "+confidence.toFixed(0)+"%";
+contracts=results.filter(Boolean);
+render();
 
-document.getElementById("explain").textContent=
-direction==="long"?
-"EMA, MACD та інші показники підтримують рух угору.":
-direction==="short"?
-"EMA, MACD та інші показники підтримують рух униз.":
-"Немає достатнього підтвердження напрямку. Краще зачекати.";
-
-document.getElementById("long").textContent=
-"🟢 LONG — "+(score>0?confidence.toFixed(0):"Низька")+"%";
-document.getElementById("short").textContent=
-"🔴 SHORT — "+(score<0?confidence.toFixed(0):"Низька")+"%";
-
-document.getElementById("status").textContent=
-"Оновлено: "+new Date().toLocaleTimeString();
+status.textContent=words[lang].refresh+": "+new Date().toLocaleTimeString();
 
 }catch(e){
-document.getElementById("status").textContent=
-"Не вдалося отримати дані Binance";
+status.textContent=words[lang].error+" "+e.message;
 }
 }
 
-init();
-setInterval(loadData,30000);
+function render(){
+const w=words[lang];
+document.getElementById("t1").textContent=w.t1;
+document.getElementById("t2").textContent=w.t2;
+
+document.getElementById("total").textContent=contracts.length;
+document.getElementById("strong").textContent=
+contracts.filter(x=>x.signal!=="WAIT").length;
+
+let arr=[...contracts];
+let filter=document.getElementById("filter").value;
+
+if(filter!=="ALL")arr=arr.filter(x=>x.signal===filter);
+
+if(document.getElementById("sort").value==="volume"){
+arr.sort((a,b)=>b.volume-a.volume);
+}else{
+arr.sort((a,b)=>Math.max(b.up,b.down)-Math.max(a.up,a.down));
+}
+
+const root=document.getElementById("signals");
+
+if(!arr.length){
+root.innerHTML='<div class="card">'+w.none+'</div>';
+return;
+}
+
+root.innerHTML=arr.map(x=>{
+let isLong=x.signal==="LONG";
+let isShort=x.signal==="SHORT";
+let cls=isLong?"long":isShort?"short":"wait";
+let signal=isLong?w.long:isShort?w.short:w.wait;
+let stop=x.signal==="WAIT"?"—":fmt(x.stop);
+let take=x.signal==="WAIT"?"—":fmt(x.take);
+
+return `
+<div class="card">
+<div class="coin">${x.symbol}</div>
+<div class="price">${w.entry}: ${fmt(x.price)}</div>
+<div class="signal ${cls}">${signal}</div>
+
+<div class="probs">
+<div class="prob">
+${w.up}
+<strong class="green">${x.up}%</strong>
+<div class="bar"><div class="fill" style="width:${x.up}%"></div></div>
+</div>
+<div class="prob">
+${w.down}
+<strong class="red">${x.down}%</strong>
+<div class="bar"><div class="fill redfill" style="width:${x.down}%"></div></div>
+</div>
+</div>
+
+<div class="details">
+${w.entry}: <b>${fmt(x.price)}</b><br>
+${w.stop}: <b>${stop}</b><br>
+${w.take}: <b>${take}</b><br>
+${w.volume}: <b>${fmt(x.volume)}</b>
+</div>
+</div>`;
+}).join("");
+}
+
+loadData();
+setInterval(loadData,60000);
 </script>
 </body>
 </html>
