@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Futures Signal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial;padding:18px}
+header{text-align:center;padding:18px 0}
+h1{color:#28d7a0;margin:5px}
+.subtitle,.small{color:#9caabd}
+.card{background:#1b293b;border-radius:15px;padding:18px;margin:15px 0;border:1px solid #304258}
+label{display:block;margin-bottom:8px;color:#aab8c9}
+select,button{width:100%;padding:14px;border-radius:9px;border:0;font-size:16px;margin-bottom:12px}
+select{background:#26384e;color:white}
+button{background:#19bd8c;color:white;font-weight:bold}
+.signal{text-align:center;padding:24px}
+.signal h2{font-size:34px;margin:10px}
+.long{color:#20df9c}.short{color:#ff5968}.wait{color:#f5c45b}
+.price{font-size:27px;font-weight:bold}
+.info{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #304258}
+.small{text-align:center;font-size:12px}
+.pro{border:1px solid #d6b45a;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<h1>FUTURES SIGNAL</h1>
+<div class="subtitle">Binance USDⓈ-M Futures</div>
+</header>
+
+<div class="card">
+<label>Торгова пара</label>
+<select id="symbol">
+<option>BTCUSDT</option><option>ETHUSDT</option>
+<option>BNBUSDT</option><option>SOLUSDT</option>
+<option>XRPUSDT</option><option>DOGEUSDT</option>
+<option>ADAUSDT</option><option>LINKUSDT</option>
+</select>
+<label>Таймфрейм</label>
+<select id="interval">
+<option value="5m">5 хвилин</option>
+<option value="15m">15 хвилин</option>
+<option value="1h" selected>1 година</option>
+<option value="4h">4 години</option>
+<option value="1d">1 день</option>
+</select>
+<button onclick="loadData()">АНАЛІЗУВАТИ РИНОК</button>
+</div>
+
+<div class="card signal">
+<div class="small">ПОТОЧНИЙ СИГНАЛ</div>
+<h2 id="signal" class="wait">ЗАВАНТАЖЕННЯ</h2>
+<div class="price" id="price">---</div>
+<div id="reason" class="small">Очікуйте аналізу ринку</div>
+</div>
+
+<div class="card">
+<h3>Ринкові показники</h3>
+<div class="info"><span>RSI (14)</span><b id="rsi">---</b></div>
+<div class="info"><span>EMA 9</span><b id="ema9">---</b></div>
+<div class="info"><span>EMA 21</span><b id="ema21">---</b></div>
+<div class="info"><span>Оновлення</span><b id="updated">---</b></div>
+</div>
+
+<div class="card pro">
+<h3>FUTURES SIGNAL PRO</h3>
+<p>Розширені можливості та без реклами.</p>
+<h2>299 грн / місяць</h2>
+<p class="small">PRO-підписка буде підключена після налаштування платіжної системи.</p>
+</div>
+
+<div class="small">
+Дані Binance Futures. Сигнали не гарантують прибуток.
+Торгівля ф'ючерсами пов'язана з високим ризиком.
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+function ema(values,period){
+ const k=2/(period+1);
+ let result=values[0];
+ for(let i=1;i<values.length;i++)
+ result=values[i]*k+result*(1-k);
+ return result;
+}
+
+function rsi(values,period=14){
+ let gains=0,losses=0;
+ for(let i=values.length-period;i<values.length;i++){
+ let d=values[i]-values[i-1];
+ if(d>0)gains+=d;else losses-=d;
+ }
+ if(losses===0)return 100;
+ return 100-100/(1+(gains/period)/(losses/period));
+}
+
+async function loadData(){
+ $("signal").textContent="АНАЛІЗ...";
+ $("signal").className="wait";
+ try{
+ const symbol=$("symbol").value;
+ const interval=$("interval").value;
+ const url=`https://fapi.binance.com/fapi/v1/klines?symbol=${symbol}&interval=${interval}&limit=100`;
+ const response=await fetch(url);
+ if(!response.ok)throw new Error("Помилка Binance API");
+ const data=await response.json();
+ if(!Array.isArray(data)||data.length<30)throw new Error("Недостатньо даних");
+ const prices=data.map(x=>Number(x[4]));
+ const current=prices[prices.length-1];
+ const e9=ema(prices.slice(-50),9);
+ const e21=ema(prices.slice(-50),21);
+ const r=rsi(prices);
+
+ $("price").textContent=current.toLocaleString("en-US",{maximumFractionDigits:4})+" USDT";
+ $("rsi").textContent=r.toFixed(2);
+ $("ema9").textContent=e9.toFixed(4);
+ $("ema21").textContent=e21.toFixed(4);
+ $("updated").textContent=new Date().toLocaleTimeString("uk-UA");
+
+ let signal="ОЧІКУВАННЯ";
+ let reason="Немає достатньо умов для входу";
+ let cls="wait";
+
+ if(e9>e21&&r>50&&r<70){
+ signal="LONG";reason="Висхідний тренд підтверджений RSI";cls="long";
+ }else if(e9<e21&&r<50&&r>30){
+ signal="SHORT";reason="Низхідний тренд підтверджений RSI";cls="short";
+ }
+ $("signal").textContent=signal;
+ $("signal").className=cls;
+ }catch(error){
+ $("signal").textContent="ПОМИЛКА";
+ $("signal").className="short";
+ $("reason").textContent=error.message;
+ }
+}
+loadData();
+setInterval(loadData,30000);
+</script>
+</body>
+</html>
