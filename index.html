@@ -13,6 +13,8 @@ h1{font-size:23px;margin:0;color:#fff}h2{font-size:17px;margin:0 0 12px}.sub{col
 button,input,select{font:inherit}button{border:0;border-radius:10px;padding:11px 14px;background:#2b6de0;color:white;font-weight:700;cursor:pointer}
 button:disabled{opacity:.55;cursor:wait}.lang{position:relative}.lang button{background:var(--panel2);font-size:20px;padding:7px 10px}.langmenu{display:none;position:absolute;right:0;top:45px;background:var(--panel);border:1px solid var(--line);padding:8px;border-radius:12px;z-index:5;min-width:180px}.langmenu.show{display:grid;grid-template-columns:1fr 1fr;gap:5px}.langmenu button{background:transparent;text-align:left;padding:8px;font-size:14px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}.stat b{display:block;font-size:23px;margin-top:5px}.muted{color:var(--muted)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.toolbar input{flex:1;min-width:170px;background:var(--panel);border:1px solid var(--line);color:white;border-radius:10px;padding:11px}
+.tab{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 13px}
+.tab.active{background:#2b6de0;border-color:#2b6de0;color:#fff}
 .panel{margin:12px 0}.best{display:grid;grid-template-columns:1fr 1fr;gap:10px}.signal{padding:14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}.signal.long{border-color:#168b60}.signal.short{border-color:#b83d4b}.signal.wait{border-color:#a4872b}
 .direction{font-size:20px;font-weight:900;margin:5px 0}.longtxt{color:var(--green)}.shorttxt{color:var(--red)}.waittxt{color:var(--yellow)}.pct{font-size:28px;font-weight:900}.small{font-size:12px;color:var(--muted);line-height:1.5}
 .tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:820px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}.pill{display:inline-block;padding:6px 9px;border-radius:8px;font-weight:800;font-size:11px}.pill.long{background:#103f31;color:#6ef0b8}.pill.short{background:#4a2029;color:#ff9da5}.pill.wait{background:#4a3e1a;color:#ffe28a}
@@ -41,6 +43,11 @@ button:disabled{opacity:.55;cursor:wait}.lang{position:relative}.lang button{bac
  <div class="best" id="bestSignals"><div class="small" data-i="loading">Завантаження TradFi контрактів…</div></div>
 </section>
 
+<div class="toolbar" id="marketTabs">
+ <button type="button" class="tab active" data-market="ALL">ALL FUTURES</button>
+ <button type="button" class="tab" data-market="CRYPTO">CRYPTO FUTURES</button>
+ <button type="button" class="tab" data-market="TRADFI">TRADFI FUTURES</button>
+</div>
 <div class="toolbar">
  <input id="search" data-ph="search" placeholder="Пошук пари, наприклад NVDAUSDT">
  <select id="filter" style="background:var(--panel);color:white;border:1px solid var(--line);border-radius:10px;padding:10px">
@@ -67,13 +74,14 @@ const LANGS={
  fr:{flag:'🇫🇷',name:'Français',subtitle:'Binance TradFi Futures • signaux de hausse et de baisse',refresh:'↻ Actualiser',pairs:'Paires TradFi',longs:'Signaux de hausse',shorts:'Signaux de baisse',top:'🔥 Signaux les plus forts',loading:'Chargement des contrats TradFi…',search:'Rechercher une paire, ex. NVDAUSDT',all:'Toutes directions',allpairs:'Tous les contrats Binance TradFi',symbol:'Paire',price:'Prix',direction:'Direction',strength:'Force',riseProb:'Estimation hausse',fallProb:'Estimation baisse',best:'🔥 MEILLEUR SIGNAL',action:'Détails',disclaimer:'Les pourcentages hausse/baisse sont des estimations d’indicateurs, pas des probabilités statistiquement calibrées ni une garantie de profit. L’estimation couvre les 15 prochaines minutes et utilise des bougies d’une minute. Les futures sont risqués. Cette application ne passe aucun ordre.',long:'↑ HAUSSE — LONG',short:'↓ BAISSE — SHORT',wait:'⏸ ATTENDRE',confidence:'Force du signal',entry:'Entrée indicative',stop:'Stop-loss',target:'Take-profit',reason:'Raison du signal',trendUp:'EMA et RSI indiquent une hausse.',trendDown:'EMA et RSI indiquent une baisse.',weak:'Confirmation insuffisante.',none:'Aucun contrat TradFi trouvé.',loadingErr:'Impossible de charger Binance :',updated:'Mis à jour',details:'Détails',hide:'Masquer',na:'Aucune donnée',period15:'Mouvement en 15 min',move:'mouvement estimé',dataUnavailable:'—'},
  es:{flag:'🇪🇸',name:'Español',subtitle:'Binance TradFi Futures • señales de subida y bajada',refresh:'↻ Actualizar',pairs:'Pares TradFi',longs:'Señales de subida',shorts:'Señales de bajada',top:'🔥 Señales más fuertes ahora',loading:'Cargando contratos TradFi…',search:'Buscar par, p. ej. NVDAUSDT',all:'Todas las direcciones',allpairs:'Todos los futuros Binance TradFi',symbol:'Par',price:'Precio',direction:'Dirección',strength:'Fuerza',riseProb:'Estimación de subida',fallProb:'Estimación de bajada',best:'🔥 MEJOR SEÑAL',action:'Detalles',disclaimer:'Los porcentajes de subida/bajada son estimaciones de indicadores, no probabilidades calibradas estadísticamente ni garantías de beneficio. La estimación cubre los próximos 15 minutos y usa velas de 1 minuto. Los futuros tienen alto riesgo. La app no ejecuta operaciones.',long:'↑ SUBIDA — LONG',short:'↓ BAJADA — SHORT',wait:'⏸ ESPERAR',confidence:'Fuerza de señal',entry:'Entrada de referencia',stop:'Stop-loss',target:'Take-profit',reason:'Motivo de la señal',trendUp:'EMA y RSI indican movimiento alcista.',trendDown:'EMA y RSI indican movimiento bajista.',weak:'No hay confirmación suficiente.',none:'No se encontraron contratos TradFi.',loadingErr:'No se pudieron cargar datos de Binance:',updated:'Actualizado',details:'Detalles',hide:'Ocultar',na:'Sin datos',period15:'Movimiento en 15 min',move:'movimiento estimado',dataUnavailable:'—'}
 };
-let lang='uk', market=[];
+let lang='uk', market=[], marketFilter='ALL';
 const $=id=>document.getElementById(id);
 function t(k){return LANGS[lang][k]||LANGS.uk[k]||k}
 function setLang(l){lang=l;document.documentElement.lang=l;$('langBtn').textContent=LANGS[l].flag;$('langMenu').classList.remove('show');document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$('search').placeholder=t('search');render()}
 Object.keys(LANGS).forEach(l=>{let b=document.createElement('button');b.textContent=LANGS[l].flag+' '+LANGS[l].name;b.onclick=()=>setLang(l);$('langMenu').appendChild(b)});
 $('langBtn').onclick=()=>$('langMenu').classList.toggle('show');
 $('refreshBtn').onclick=loadData;$('search').oninput=render;$('filter').onchange=render;
+document.querySelectorAll('[data-market]').forEach(b=>b.onclick=()=>{marketFilter=b.dataset.market;document.querySelectorAll('[data-market]').forEach(x=>x.classList.toggle('active',x===b));render()});
 
 async function getJSON(path){const r=await fetch(API+path,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status+' '+path);return r.json()}
 function ema(values,period){let k=2/(period+1),v=values[0];for(let i=1;i<values.length;i++)v=values[i]*k+v*(1-k);return v}
@@ -108,22 +116,34 @@ async function loadData(){
  $('refreshBtn').disabled=true;$('status').textContent=t('loading');$('rows').innerHTML='<tr><td colspan="7">'+t('loading')+'</td></tr>';
  try{
   const info=await getJSON('/fapi/v1/exchangeInfo');
-  // Do not hard-code a symbol list: discover the complete live TradFi perpetual catalog.
-  const symbols=(info.symbols||[]).filter(s=>s.contractType==='TRADIFI_PERPETUAL'&&s.status==='TRADING');
-  if(!symbols.length){market=[];render();$('status').textContent=t('none');return}
+  const all=(info.symbols||[]).filter(s=>s.status==='TRADING');
+  const crypto=all.filter(s=>s.contractType==='PERPETUAL'&&s.quoteAsset==='USDT');
+  const tradfi=all.filter(s=>s.contractType==='TRADIFI_PERPETUAL');
+  const catalog=[
+   ...crypto.map(s=>({...s,_market:'CRYPTO'})),
+   ...tradfi.map(s=>({...s,_market:'TRADFI'}))
+  ];
+  if(!catalog.length){market=[];render();$('status').textContent=t('none');return}
   let prices=new Map();
-  try{const ticks=await getJSON('/fapi/v1/ticker/price');prices=new Map((ticks||[]).map(x=>[x.symbol,+x.price]));}catch(e){/* candle close remains a price fallback */}
-  const results=await mapLimit(symbols,6,async s=>{
+  try{const ticks=await getJSON('/fapi/v1/ticker/price');prices=new Map((ticks||[]).map(x=>[x.symbol,+x.price]));}catch(e){}
+  const results=await mapLimit(catalog,8,async s=>{
    try{
-    const kl=await getJSON('/fapi/v1/continuousKlines?pair='+encodeURIComponent(s.pair||s.symbol)+'&contractType=TRADIFI_PERPETUAL&interval=1m&limit=120');
+    let kl;
+    if(s._market==='TRADFI'){
+     kl=await getJSON('/fapi/v1/continuousKlines?pair='+encodeURIComponent(s.pair||s.symbol)+'&contractType=TRADIFI_PERPETUAL&interval=1m&limit=120');
+    }else{
+     kl=await getJSON('/fapi/v1/klines?symbol='+encodeURIComponent(s.symbol)+'&interval=1m&limit=120');
+    }
     const px=prices.get(s.symbol)||+(kl&&kl.length?kl[kl.length-1][4]:0);
-    return {symbol:s.symbol,underlying:s.underlyingType||'',...analyze(kl,px)};
-   }catch(e){return {symbol:s.symbol,underlying:s.underlyingType||'',side:'WAIT',strength:0,price:prices.get(s.symbol)||0,riseProbability:null,fallProbability:null,moveUpPct:null,moveDownPct:null,error:true,errorMessage:e.message};}
+    return {symbol:s.symbol,underlying:s.underlyingType||'',marketType:s._market,...analyze(kl,px)};
+   }catch(e){
+    return {symbol:s.symbol,underlying:s.underlyingType||'',marketType:s._market,side:'WAIT',strength:0,price:prices.get(s.symbol)||0,riseProbability:null,fallProbability:null,moveUpPct:null,moveDownPct:null,error:true,errorMessage:e.message};
+   }
   });
-  market=results.sort((a,b)=>(Number(b.riseProbability??50)-50?Math.abs((b.riseProbability??50)-50):0)-(Number(a.riseProbability??50)-50?Math.abs((a.riseProbability??50)-50):0)||b.strength-a.strength);
+  market=results.sort((a,b)=>Math.abs((b.riseProbability??50)-50)-Math.abs((a.riseProbability??50)-50)||b.strength-a.strength);
   render();
   const failed=market.filter(x=>x.error).length;
-  $('status').textContent=t('updated')+': '+new Date().toLocaleTimeString()+' • '+market.length+' / '+symbols.length+(failed?' • '+failed+' '+(lang==='uk'?'без даних':'no data'):'');
+  $('status').textContent=t('updated')+': '+new Date().toLocaleTimeString()+' • '+market.length+' ('+crypto.length+' crypto / '+tradfi.length+' TradFi)'+(failed?' • '+failed+' '+(lang==='uk'?'без даних':'no data'):'');
  }catch(e){$('status').innerHTML='<span class="error">'+t('loadingErr')+' '+escapeHTML(e.message)+'</span>';$('rows').innerHTML='<tr><td colspan="7" class="error">'+escapeHTML(e.message)+'</td></tr>';$('bestSignals').textContent=t('none')}
  finally{$('refreshBtn').disabled=false}
 }
@@ -140,8 +160,8 @@ function render(){
  let best=market.filter(x=>!x.error&&x.side!=='WAIT').slice(0,4);
  $('bestSignals').innerHTML=best.length?best.map(card).join(''):`<div class="small">${t('none')}</div>`;
  let q=$('search').value.trim().toUpperCase(),f=$('filter').value;
- let list=market.filter(x=>(!q||x.symbol.includes(q))&&(f==='ALL'||x.side===f));
- $('rows').innerHTML=list.length?list.map((x,i)=>`<tr><td><b>${escapeHTML(x.symbol)}</b>${x.error?'<br><span class="small error">'+t('dataUnavailable')+'</span>':''}${i===0&&!x.error&&x.side!=='WAIT'?'<br><span class="pill long">🔥 BEST</span>':''}</td><td>${money(x.price)}</td><td><span class="pill ${sideClass(x.side)}">${sideText(x.side)}</span></td><td><b class="longtxt">${x.riseProbability==null?'—':x.riseProbability+'%'}</b><br><span class="small">+${pct(x.moveUpPct)}</span></td><td><b class="shorttxt">${x.fallProbability==null?'—':x.fallProbability+'%'}</b><br><span class="small">−${pct(x.moveDownPct)}</span></td><td><b>${x.strength}%</b></td><td><button class="rowbtn" onclick="toggleDetail('${escapeHTML(x.symbol)}')">${t('details')}</button><div class="detail" id="d-${escapeHTML(x.symbol)}"><b>${t('period15')}:</b><br><b>${t('riseProb')}:</b> <span class="longtxt">${x.riseProbability==null?'—':x.riseProbability+'%'}</span> • +${pct(x.moveUpPct)}<br><b>${t('fallProb')}:</b> <span class="shorttxt">${x.fallProbability==null?'—':x.fallProbability+'%'}</span> • −${pct(x.moveDownPct)}<br><b>${t('reason')}:</b> ${escapeHTML(x.reason||x.errorMessage||'—')}<br><b>${t('entry')}:</b> ${money(x.entry)}<br><b>${t('stop')}:</b> ${money(x.stop)}<br><b>${t('target')}:</b> ${money(x.target)}<br><span class="small">RSI: ${x.rsi?x.rsi.toFixed(1):'—'} • 1m candles</span></div></td></tr>`).join(''):`<tr><td colspan="7" class="muted">${t('none')}</td></tr>`;
+ let list=market.filter(x=>(marketFilter==='ALL'||x.marketType===marketFilter)&&(!q||x.symbol.includes(q))&&(f==='ALL'||x.side===f));
+ $('rows').innerHTML=list.length?list.map((x,i)=>`<tr><td><b>${escapeHTML(x.symbol)}</b><br><span class="small">${x.marketType==='CRYPTO'?'CRYPTO FUTURES':'TRADFI FUTURES'}</span>${x.error?'<br><span class="small error">'+t('dataUnavailable')+'</span>':''}${i===0&&!x.error&&x.side!=='WAIT'?'<br><span class="pill long">🔥 BEST</span>':''}</td><td>${money(x.price)}</td><td><span class="pill ${sideClass(x.side)}">${sideText(x.side)}</span></td><td><b class="longtxt">${x.riseProbability==null?'—':x.riseProbability+'%'}</b><br><span class="small">+${pct(x.moveUpPct)}</span></td><td><b class="shorttxt">${x.fallProbability==null?'—':x.fallProbability+'%'}</b><br><span class="small">−${pct(x.moveDownPct)}</span></td><td><b>${x.strength}%</b></td><td><button class="rowbtn" onclick="toggleDetail('${escapeHTML(x.symbol)}')">${t('details')}</button><div class="detail" id="d-${escapeHTML(x.symbol)}"><b>${t('period15')}:</b><br><b>${t('riseProb')}:</b> <span class="longtxt">${x.riseProbability==null?'—':x.riseProbability+'%'}</span> • +${pct(x.moveUpPct)}<br><b>${t('fallProb')}:</b> <span class="shorttxt">${x.fallProbability==null?'—':x.fallProbability+'%'}</span> • −${pct(x.moveDownPct)}<br><b>${t('reason')}:</b> ${escapeHTML(x.reason||x.errorMessage||'—')}<br><b>${t('entry')}:</b> ${money(x.entry)}<br><b>${t('stop')}:</b> ${money(x.stop)}<br><b>${t('target')}:</b> ${money(x.target)}<br><span class="small">RSI: ${x.rsi?x.rsi.toFixed(1):'—'} • 1m candles</span></div></td></tr>`).join(''):`<tr><td colspan="7" class="muted">${t('none')}</td></tr>`;
 }
 function toggleDetail(s){let e=$('d-'+s);if(e)e.classList.toggle('open')}
 loadData();setInterval(loadData,60000);
