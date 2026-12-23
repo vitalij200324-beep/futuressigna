@@ -19,7 +19,7 @@ button:disabled{opacity:.55;cursor:wait}.lang{position:relative}.lang button{bac
 .direction{font-size:20px;font-weight:900;margin:5px 0}.longtxt{color:var(--green)}.shorttxt{color:var(--red)}.waittxt{color:var(--yellow)}.pct{font-size:28px;font-weight:900}.small{font-size:12px;color:var(--muted);line-height:1.5}
 .tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:820px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}.pill{display:inline-block;padding:6px 9px;border-radius:8px;font-weight:800;font-size:11px}.pill.long{background:#103f31;color:#6ef0b8}.pill.short{background:#4a2029;color:#ff9da5}.pill.wait{background:#4a3e1a;color:#ffe28a}
 .rowbtn{background:transparent;border:1px solid var(--line);padding:7px 9px;color:#dce8fa}.detail{display:none;margin-top:8px;padding:12px;background:#111b2b;border-radius:10px}.detail.open{display:block}.error{color:#ff9da5}.status{font-size:12px;color:var(--muted);padding:5px 0}.foot{font-size:11px;color:var(--muted);line-height:1.5;padding:12px 2px 24px}
-@media(max-width:600px){body{padding:9px}h1{font-size:20px}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}.best{grid-template-columns:1fr}.panel{padding:11px}}
+@media(max-width:600px){body{padding:9px}.tablewrap{margin:0 -2px}table{min-width:760px}th,td{padding:9px 7px;font-size:12px}h1{font-size:20px}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}.best{grid-template-columns:1fr}.panel{padding:11px}}
 </style>
 </head>
 <body>
@@ -44,9 +44,7 @@ button:disabled{opacity:.55;cursor:wait}.lang{position:relative}.lang button{bac
 </section>
 
 <div class="toolbar" id="marketTabs">
- <button type="button" class="tab active" data-market="ALL">ALL FUTURES</button>
- <button type="button" class="tab" data-market="CRYPTO">CRYPTO FUTURES</button>
- <button type="button" class="tab" data-market="TRADFI">TRADFI FUTURES</button>
+ <button type="button" class="tab active" data-market="ALL">TRADFI FUTURES</button>
 </div>
 <div class="toolbar">
  <input id="search" data-ph="search" placeholder="Пошук пари, наприклад NVDAUSDT">
@@ -66,6 +64,15 @@ button:disabled{opacity:.55;cursor:wait}.lang{position:relative}.lang button{bac
 </div>
 <script>
 const API='https://fapi.binance.com';
+// User-requested Binance TradFi perpetual symbols. The live exchange catalog is
+// still loaded below; this list guarantees these requested instruments remain visible.
+const REQUESTED_TRADFI = [...new Set((`
+KORUUSDT CRMLUSDT USARUSDT BWETUSDT MPUSDT MINIMAXUSDT MSTUUSDT ZCSHUSDT CYPHUSDT BNCUSDT BITOUSDT IBITUSDT TENCENTUSDT HK0700USDT COINUSDT INTWUSDT MARAUSDT BOTUSDT MSTRUSDT RAMUSDT MEITUANUSDT SPCXUSDT SPCXUSD1 SECZUSDT SNXXUSDT BMNRUSDT ANUUUSDT HOODUSDT JDUSDT SAMSUNGUSDT BABAUSDT CSOPSKHYNIX2LUSDT AAOIUSDT CRCLUSDT FWDIUSDT DELLUSDT FLEXUSDT HK0625USDT SMCIUSDT SOXLUSDC MDBUSDT SOXLUSDT BEUSDT HPEUSDT INTCUSDT NOWUSDT ANTUSDT AMCUSDT EWZSUSDT
+SKHYUSDT HK1888USDT MRVLUSDT PENGUSDT XIAOMIUSDT NAVERUSDT AVGOUSDT CATUSDT TQQQUSDT EBAYUSDT MRNAUSDT NETUSDT ANETUSDT GLWUSDT NUUSDT ORCLUSDT TXNUSDT AMDUSDT GOOGLUSDT NVDAUSDC TSLLUSDT CIENUSDT MUUSDT FTNTUSDT NVDLUSDT CRMUSDT SOXXUSDT ZSUSDT UBERUSDT QCOMUSDT SNOWUSDT HYUNDAIUSDT EWZUSDT HUTUSDT LLYUSDT COSTUSDT HK0992USDT ARMUSDT AMZNUSDT TTWOUSDT GIGADEVUSDT NOKUSDT ZMUSDT EIDOUSDT QQQUSDT CRDOUSDT SHAZUSDT WMTUSDT BBXUSDT ETNUSDT LRCXUSDT
+XAUUSDC XAUUSDT INTCUSDC VUSDT PFEUSDT SPCXUSDC MCDUSDT METAUSDT FRHCUSDT CSCOUSDT XPTUSDT MSFTUSDT BACUSDT STMUSDT TMFUSDT ARTYUSDT MUUSDC PYPLUSDT TWSTUSDT DDOGUSDT USDJPYUSDC ABBVUSDT GDXUSDT GPROUSDT IWMUSDT TZAUSDT NVOUSDT XAGUSDT TEAMUSDT OURAUSDT RDDTUSDT AKAMUSDT XAGUSDC COPPERUSDT NFLXUSDT KLACUSDT DKNGUSDT AAPLUSDT KUAISHOUUSDT ACNUSDT GTLBUSDT CBRSUSDT EURUSDUSDC GBPUSDUSDC IBKRUSDT MRKUSDT URNMUSDT SKHYUSDC CEGUSDT CXMTUSDT IBMUSDT SAMSUNGENUSDT MELIUSDT
+XAUUSDT XAGUSDT XPTUSDT XPDUSDT CLUSDT BZUSDT NATGASUSDT SPYUSDT QQQUSDT EWJUSDT EWYUSDT NVDAUSDT AAPLUSDT MSFTUSDT GOOGLUSDT AMZNUSDT METAUSDT TSLAUSDT AVGOUSDT TSMUSDT INTCUSDT MUUSDT SNDKUSDT PLTRUSDT BABAUSDT HOODUSDT CRCLUSDT COINUSDT MSTRUSDT PAYPUSDT
+RBLXUSDT UNITREEUSDT BZUSDT UVXYUSDT SMRUSDT SQQQUSDT IONQUSDT FLNCUSDT OKLOUSDT DJTUSDT ZHIPUUSDT MEDIATEKUSDT ANDDUSDT ONDSUSDT ZHONGJIUSDT CLUSDT TSMCUSDT
+`).trim().split(/\s+/))];
 const LANGS={
  uk:{flag:'🇺🇦',name:'Українська',subtitle:'Binance TradFi Futures • сигнали на ріст і падіння',refresh:'↻ Оновити',pairs:'TradFi пари',longs:'Сигнали на ріст',shorts:'Сигнали на падіння',top:'🔥 Найсильніші сигнали зараз',loading:'Завантаження TradFi контрактів…',search:'Пошук пари, наприклад NVDAUSDT',all:'Усі напрямки',allpairs:"Усі TradFi ф'ючерси Binance",symbol:'Пара',price:'Ціна',direction:'Напрямок',strength:'Сила',riseProb:'Імовірність росту',fallProb:'Імовірність падіння',best:'🔥 НАЙКРАЩИЙ СИГНАЛ',action:'Деталі',disclaimer:'Відсотки росту/падіння — умовна оцінка індикаторів, не статистично підтверджена ймовірність і не гарантія прибутку. Оцінка стосується наступних 15 хвилин і базується на 1-хвилинних свічках. Ф’ючерси мають високий ризик. Перевіряйте дані та ризик самостійно. Застосунок не відкриває угоди.',long:'↑ РІСТ — LONG',short:'↓ ПАДІННЯ — SHORT',wait:'⏸ ОЧІКУВАТИ',confidence:'Сила сигналу',entry:'Ціна входу (орієнтир)',stop:'Стоп-лосс',target:'Тейк-профіт',reason:'Чому такий сигнал',trendUp:'EMA та RSI показують висхідний рух.',trendDown:'EMA та RSI показують низхідний рух.',weak:'Немає достатньо сильного підтвердження.',none:'Немає TradFi контрактів або Binance не повернув дані.',loadingErr:'Не вдалося завантажити дані Binance:',updated:'Оновлено',details:'Показати',hide:'Сховати',na:'Немає даних',period15:'Рух за 15 хв',move:'можливий рух',dataUnavailable:'—'},
  en:{flag:'🇬🇧',name:'English',subtitle:'Binance TradFi Futures • rise and fall signals',refresh:'↻ Refresh',pairs:'TradFi pairs',longs:'Rise signals',shorts:'Fall signals',top:'🔥 Strongest signals now',loading:'Loading TradFi contracts…',search:'Search pair, e.g. NVDAUSDT',all:'All directions',allpairs:'All Binance TradFi futures',symbol:'Pair',price:'Price',direction:'Direction',strength:'Strength',riseProb:'Rise estimate',fallProb:'Fall estimate',best:'🔥 BEST SIGNAL',action:'Details',disclaimer:'Rise/fall percentages are indicator-based estimates, not statistically calibrated probabilities or profit guarantees. Estimates cover the next 15 minutes and use 1-minute candles. Futures are high risk. Verify data and manage risk yourself. This app does not place trades.',long:'↑ RISE — LONG',short:'↓ FALL — SHORT',wait:'⏸ WAIT',confidence:'Signal strength',entry:'Reference entry',stop:'Stop-loss',target:'Take-profit',reason:'Why this signal',trendUp:'EMA and RSI indicate an upward move.',trendDown:'EMA and RSI indicate a downward move.',weak:'There is not enough confirmation.',none:'No TradFi contracts or Binance returned no data.',loadingErr:'Could not load Binance data:',updated:'Updated',details:'Details',hide:'Hide',na:'No data',period15:'15-minute move',move:'estimated move',dataUnavailable:'—'},
@@ -121,10 +128,14 @@ async function loadData(){
   // Do not apply the crypto USDT/contract filter to TradFi instruments.
   const crypto=symbols.filter(s=>s.status==='TRADING'&&String(s.contractType).toUpperCase()==='PERPETUAL'&&s.quoteAsset==='USDT');
   const tradfi=symbols.filter(s=>String(s.contractType).toUpperCase()==='TRADIFI_PERPETUAL'&&s.status==='TRADING');
-  const catalog=[
-   ...crypto.map(s=>({...s,_market:'CRYPTO'})),
-   ...tradfi.map(s=>({...s,_market:'TRADFI'}))
-  ];
+  // Keep the app's complete live TradFi catalog and merge every explicit user symbol.
+  // User symbols are treated as TradFi only; crypto markets remain outside this view.
+  const tradfiBySymbol=new Map(tradfi.map(s=>[s.symbol,{...s,_market:'TRADFI'}]));
+  for(const symbol of REQUESTED_TRADFI){
+   if(!tradfiBySymbol.has(symbol)) tradfiBySymbol.set(symbol,{symbol,pair:symbol.replace(/(?:USDT|USDC)$/,''),contractType:'TRADIFI_PERPETUAL',status:'TRADING',_market:'TRADFI',_requested:true});
+  }
+  const requestedCatalog=[...tradfiBySymbol.values()];
+  const catalog=requestedCatalog;
   if(!catalog.length){market=[];render();$('status').textContent=t('none')+' • exchangeInfo: '+symbols.length+' symbols';return}
   let prices=new Map();
   try{const ticks=await getJSON('/fapi/v1/ticker/price');prices=new Map((ticks||[]).map(x=>[x.symbol,+x.price]));}catch(e){}
@@ -147,10 +158,10 @@ async function loadData(){
     return {symbol:s.symbol,underlying:s.underlyingType||'',marketType:s._market,side:'WAIT',strength:0,price:prices.get(s.symbol)||0,riseProbability:null,fallProbability:null,moveUpPct:null,moveDownPct:null,error:true,errorMessage:e.message};
    }
   });
-  market=results.sort((a,b)=>Math.abs((b.riseProbability??50)-50)-Math.abs((a.riseProbability??50)-50)||b.strength-a.strength);
+  market=results.sort((a,b)=>Math.max(b.riseProbability??50,b.fallProbability??50)-Math.max(a.riseProbability??50,a.fallProbability??50)||b.strength-a.strength);
   render();
   const failed=market.filter(x=>x.error).length;
-  $('status').textContent=t('updated')+': '+new Date().toLocaleTimeString()+' • '+market.length+' ('+crypto.length+' crypto / '+tradfi.length+' TradFi)'+(failed?' • '+failed+' '+(lang==='uk'?'без даних':'no data'):'');
+  $('status').textContent=t('updated')+': '+new Date().toLocaleTimeString()+' • '+market.length+' ('+requestedCatalog.length+' TradFi)'+(failed?' • '+failed+' '+(lang==='uk'?'без даних':'no data'):'');
  }catch(e){$('status').innerHTML='<span class="error">'+t('loadingErr')+' '+escapeHTML(e.message)+'</span>';$('rows').innerHTML='<tr><td colspan="7" class="error">'+escapeHTML(e.message)+'</td></tr>';$('bestSignals').textContent=t('none')}
  finally{$('refreshBtn').disabled=false}
 }
