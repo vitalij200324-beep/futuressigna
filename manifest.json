@@ -1,7 +1,17 @@
-"icons": [
+{
+  "name": "FUTURES SIGNAL PRO",
+  "short_name": "FuturesSignal",
+  "description": "Аналітичний інструмент та сигнали для торгівлі ф'ючерсами",
+  "start_url": "/futuressigna/",
+  "scope": "/futuressigna/",
+  "display": "standalone",
+  "background_color": "#0d1422",
+  "theme_color": "#101827",
+  "icons": [
     {
-      "src": "./app-icon.svg",
-      "sizes": "512x512",
-      "type": "image/svg+xml"
+      "src": "./icon-512.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png"
     }
   ]
+}
