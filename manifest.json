@@ -1,0 +1,16 @@
+json
+{
+  "name": "FUTURES SIGNAL PRO",
+  "short_name": "FuturesPro",
+  "start_url": "/futuressigna/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
