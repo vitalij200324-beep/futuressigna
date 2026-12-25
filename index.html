@@ -4,8 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
-<meta name="description" content="Futures Signal PRO — аналіз Binance Futures та сигнали LONG, SHORT і WAIT">
+<meta name="description" content="Futures Signal PRO — Binance Futures market analysis and technical signals.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Futures Signal PRO">
 <link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <title>Futures Signal PRO</title>
 <style>
 :root{--bg:#0d1422;--panel:#172235;--panel2:#1d2b42;--text:#f4f7fb;--muted:#9aabc2;--green:#19c37d;--red:#ff5964;--yellow:#f4c542;--line:#2b3a52}
@@ -23,6 +29,14 @@ button:disabled{opacity:.55;cursor:wait}.lang{position:relative}.lang button{bac
 .rowbtn{background:transparent;border:1px solid var(--line);padding:7px 9px;color:#dce8fa}.detail{display:none;margin-top:8px;padding:12px;background:#111b2b;border-radius:10px}.detail.open{display:block}.error{color:#ff9da5}.status{font-size:12px;color:var(--muted);padding:5px 0}.foot{font-size:11px;color:var(--muted);line-height:1.5;padding:12px 2px 24px}
 @media(max-width:600px){body{padding:9px}h1{font-size:20px}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}.best{grid-template-columns:1fr}.panel{padding:11px}}
 </style>
+<!-- Google Analytics 4: Futures Signal PRO -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1HMJ4Y5SHW"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){window.dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-1HMJ4Y5SHW');
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -30,8 +44,8 @@ button:disabled{opacity:.55;cursor:wait}.lang{position:relative}.lang button{bac
  <div><h1>⚡ Futures Signal PRO</h1><div class="sub" data-i="subtitle">Binance TradFi Futures • сигнали на ріст і падіння</div></div>
  <div style="display:flex;gap:8px;align-items:center">
   <div class="lang"><button id="langBtn" aria-label="Мова">🇺🇦</button><div class="langmenu" id="langMenu"></div></div>
-  <button id="refreshBtn" data-i="refresh">↻ Оновити</button>
   <button id="installBtn" type="button" hidden>⬇ Встановити</button>
+  <button id="refreshBtn" data-i="refresh">↻ Оновити</button>
  </div>
 </header>
 
@@ -78,12 +92,36 @@ const LANGS={
  es:{flag:'🇪🇸',name:'Español',subtitle:'Binance TradFi Futures • señales de subida y bajada',refresh:'↻ Actualizar',pairs:'Pares TradFi',longs:'Señales de subida',shorts:'Señales de bajada',top:'🔥 Señales más fuertes ahora',loading:'Cargando contratos TradFi…',search:'Buscar par, p. ej. NVDAUSDT',all:'Todas las direcciones',allpairs:'Todos los futuros Binance TradFi',symbol:'Par',price:'Precio',direction:'Dirección',strength:'Fuerza',riseProb:'Estimación de subida',fallProb:'Estimación de bajada',best:'🔥 MEJOR SEÑAL',action:'Detalles',disclaimer:'Los porcentajes de subida/bajada son estimaciones de indicadores, no probabilidades calibradas estadísticamente ni garantías de beneficio. La estimación cubre los próximos 15 minutos y usa velas de 1 minuto. Los futuros tienen alto riesgo. La app no ejecuta operaciones.',long:'↑ SUBIDA — LONG',short:'↓ BAJADA — SHORT',wait:'⏸ ESPERAR',confidence:'Fuerza de señal',entry:'Entrada de referencia',stop:'Stop-loss',target:'Take-profit',reason:'Motivo de la señal',trendUp:'EMA y RSI indican movimiento alcista.',trendDown:'EMA y RSI indican movimiento bajista.',weak:'No hay confirmación suficiente.',none:'No se encontraron contratos TradFi.',loadingErr:'No se pudieron cargar datos de Binance:',updated:'Actualizado',details:'Detalles',hide:'Ocultar',na:'Sin datos',period15:'Movimiento en 15 min',move:'movimiento estimado',dataUnavailable:'—'}
 };
 let lang='uk', market=[], marketFilter='ALL';
+let deferredInstallPrompt=null;
 const $=id=>document.getElementById(id);
 function t(k){return LANGS[lang][k]||LANGS.uk[k]||k}
 function setLang(l){lang=l;document.documentElement.lang=l;$('langBtn').textContent=LANGS[l].flag;$('langMenu').classList.remove('show');document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$('search').placeholder=t('search');render()}
 Object.keys(LANGS).forEach(l=>{let b=document.createElement('button');b.textContent=LANGS[l].flag+' '+LANGS[l].name;b.onclick=()=>setLang(l);$('langMenu').appendChild(b)});
 $('langBtn').onclick=()=>$('langMenu').classList.toggle('show');
+window.addEventListener('offline',()=>{$('status').textContent=lang==='uk'?'Немає інтернету — показано останній доступний стан':'Offline — showing last available state';});
+window.addEventListener('online',()=>loadData());
 $('refreshBtn').onclick=loadData;$('search').oninput=render;$('filter').onchange=render;
+
+// PWA install flow: shown only when the browser says installation is available.
+window.addEventListener('beforeinstallprompt', event=>{
+ event.preventDefault(); deferredInstallPrompt=event; $('installBtn').hidden=false;
+});
+$('installBtn').addEventListener('click',async()=>{
+ if(!deferredInstallPrompt)return;
+ deferredInstallPrompt.prompt();
+ try{await deferredInstallPrompt.userChoice;}catch(e){}
+ deferredInstallPrompt=null; $('installBtn').hidden=true;
+});
+window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;$('installBtn').hidden=true;});
+
+// Register the service worker from the repository root (GitHub Pages subpath-safe).
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(err=>{
+   console.warn('Service worker registration failed:',err);
+  });
+ });
+}
 document.querySelectorAll('[data-market]').forEach(b=>b.onclick=()=>{marketFilter=b.dataset.market;document.querySelectorAll('[data-market]').forEach(x=>x.classList.toggle('active',x===b));render()});
 
 async function getJSON(path){const r=await fetch(API+path,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status+' '+path);return r.json()}
@@ -119,28 +157,21 @@ async function loadData(){
  $('refreshBtn').disabled=true;$('status').textContent=t('loading');$('rows').innerHTML='<tr><td colspan="7">'+t('loading')+'</td></tr>';
  try{
   const info=await getJSON('/fapi/v1/exchangeInfo');
-  const symbols=Array.isArray(info.symbols)?info.symbols:[];
-  // TradFi contracts are a separate contractType on the USD-M Futures exchangeInfo.
-  // Do not apply the crypto USDT/contract filter to TradFi instruments.
-  const crypto=symbols.filter(s=>s.status==='TRADING'&&String(s.contractType).toUpperCase()==='PERPETUAL'&&s.quoteAsset==='USDT');
-  const tradfi=symbols.filter(s=>String(s.contractType).toUpperCase()==='TRADIFI_PERPETUAL'&&s.status==='TRADING');
+  const all=(info.symbols||[]).filter(s=>s.status==='TRADING');
+  const crypto=all.filter(s=>s.contractType==='PERPETUAL'&&s.quoteAsset==='USDT');
+  const tradfi=all.filter(s=>s.contractType==='TRADIFI_PERPETUAL');
   const catalog=[
    ...crypto.map(s=>({...s,_market:'CRYPTO'})),
    ...tradfi.map(s=>({...s,_market:'TRADFI'}))
   ];
-  if(!catalog.length){market=[];render();$('status').textContent=t('none')+' • exchangeInfo: '+symbols.length+' symbols';return}
+  if(!catalog.length){market=[];render();$('status').textContent=t('none');return}
   let prices=new Map();
   try{const ticks=await getJSON('/fapi/v1/ticker/price');prices=new Map((ticks||[]).map(x=>[x.symbol,+x.price]));}catch(e){}
   const results=await mapLimit(catalog,8,async s=>{
    try{
     let kl;
     if(s._market==='TRADFI'){
-     // Try continuous-contract candles first; fall back to symbol candles.
-     try{
-      kl=await getJSON('/fapi/v1/continuousKlines?pair='+encodeURIComponent(s.pair||s.symbol)+'&contractType=TRADIFI_PERPETUAL&interval=1m&limit=120');
-     }catch(firstError){
-      kl=await getJSON('/fapi/v1/klines?symbol='+encodeURIComponent(s.symbol)+'&interval=1m&limit=120');
-     }
+     kl=await getJSON('/fapi/v1/continuousKlines?pair='+encodeURIComponent(s.pair||s.symbol)+'&contractType=TRADIFI_PERPETUAL&interval=1m&limit=120');
     }else{
      kl=await getJSON('/fapi/v1/klines?symbol='+encodeURIComponent(s.symbol)+'&interval=1m&limit=120');
     }
@@ -175,42 +206,6 @@ function render(){
 }
 function toggleDetail(s){let e=$('d-'+s);if(e)e.classList.toggle('open')}
 loadData();setInterval(loadData,60000);
-</script>
-<script>
-// PWA: реєстрація Service Worker та кнопка встановлення застосунку.
-(() => {
-  let deferredInstallPrompt = null;
-  const installButton = document.getElementById('installBtn');
-
-  window.addEventListener('beforeinstallprompt', (event) => {
-    event.preventDefault();
-    deferredInstallPrompt = event;
-    if (installButton) installButton.hidden = false;
-  });
-
-  if (installButton) {
-    installButton.addEventListener('click', async () => {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      installButton.hidden = true;
-    });
-  }
-
-  window.addEventListener('appinstalled', () => {
-    deferredInstallPrompt = null;
-    if (installButton) installButton.hidden = true;
-  });
-
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js')
-        .then(registration => console.log('PWA Service Worker активний:', registration.scope))
-        .catch(error => console.error('Помилка реєстрації Service Worker:', error));
-    });
-  }
-})();
 </script>
 </body>
 </html>
